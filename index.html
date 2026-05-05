@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DEADLINES // crunch mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: rgba(255,255,255,0.07);
+    --border-bright: rgba(255,255,255,0.15);
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --sat: #00e5a0;
+    --sun: #ff6b35;
+    --mon: #4d9fff;
+    --danger: #ff3b5c;
+    --warn: #ffb800;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated bg grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Glowing orbs */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.12;
+    animation: drift 20s ease-in-out infinite;
+  }
+  .orb1 { width: 600px; height: 600px; background: var(--sat); top: -200px; right: -100px; animation-delay: 0s; }
+  .orb2 { width: 400px; height: 400px; background: var(--sun); bottom: 100px; left: -100px; animation-delay: -7s; }
+  .orb3 { width: 300px; height: 300px; background: var(--mon); top: 40%; left: 40%; animation-delay: -14s; }
+
+  @keyframes drift {
+    0%, 100% { transform: translate(0,0) scale(1); }
+    33% { transform: translate(30px,-20px) scale(1.05); }
+    66% { transform: translate(-20px,30px) scale(0.95); }
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(52px, 10vw, 96px);
+    line-height: 0.9;
+    letter-spacing: 2px;
+    color: var(--text);
+  }
+
+  .logo span {
+    display: block;
+    font-size: 0.28em;
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 6px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .live-clock {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.7;
+  }
+
+  .live-clock .time {
+    font-size: 22px;
+    color: var(--text);
+    display: block;
+  }
+
+  /* Next up banner */
+  .next-up {
+    background: var(--surface);
+    border: 1px solid var(--border-bright);
+    border-radius: 16px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1.5rem;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .next-up::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--danger), var(--warn), var(--sat));
+    animation: shimmer 3s linear infinite;
+    background-size: 200% 100%;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: 100% 0; }
+    100% { background-position: -100% 0; }
+  }
+
+  .next-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--danger);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .next-name {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .progress-track {
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+    max-width: 400px;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--danger), var(--warn));
+    border-radius: 2px;
+    transition: width 1s linear;
+  }
+
+  .next-countdown {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 52px;
+    line-height: 1;
+    color: var(--danger);
+    text-align: right;
+    letter-spacing: 2px;
+  }
+
+  .next-countdown.warn { color: var(--warn); }
+  .next-countdown.ok { color: var(--sat); }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 2.5rem;
+  }
+
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .stat:hover { border-color: var(--border-bright); }
+
+  .stat-n {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 42px;
+    line-height: 1;
+    letter-spacing: 1px;
+  }
+
+  .stat-l {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  /* Day sections */
+  .day-section { margin-bottom: 2.5rem; }
+
+  .day-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .day-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 36px;
+    letter-spacing: 3px;
+  }
+
+  .day-name.sat { color: var(--sat); }
+  .day-name.sun { color: var(--sun); }
+  .day-name.mon { color: var(--mon); }
+
+  .day-date {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 2px;
+  }
+
+  .day-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Task cards */
+  .task-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 8px;
+    transition: border-color 0.2s, background 0.2s, transform 0.15s;
+    cursor: default;
+  }
+
+  .task-card:hover {
+    border-color: var(--border-bright);
+    background: var(--surface2);
+    transform: translateX(3px);
+  }
+
+  .task-card.done {
+    opacity: 0.35;
+  }
+
+  .task-card.recurring {
+    border-left: 2px solid var(--mon);
+  }
+
+  .task-card.urgent {
+    border-color: rgba(255,59,92,0.3);
+    background: rgba(255,59,92,0.04);
+  }
+
+  .check-btn {
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--border-bright);
+    border-radius: 6px;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .check-btn:hover { border-color: var(--sat); background: rgba(0,229,160,0.1); }
+
+  .check-btn.checked {
+    background: var(--sat);
+    border-color: var(--sat);
+  }
+
+  .check-btn svg { display: none; }
+  .check-btn.checked svg { display: block; }
+
+  .task-info { min-width: 0; }
+
+  .task-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .task-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'Space Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .task-tag {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+  }
+
+  .tag-exam    { background: rgba(255,59,92,0.12); color: #ff8ca0; border: 1px solid rgba(255,59,92,0.2); }
+  .tag-quiz    { background: rgba(255,184,0,0.12); color: #ffd166; border: 1px solid rgba(255,184,0,0.2); }
+  .tag-project { background: rgba(0,229,160,0.1); color: #00e5a0; border: 1px solid rgba(0,229,160,0.2); }
+  .tag-submission { background: rgba(167,139,250,0.12); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.2); }
+  .tag-discussion { background: rgba(255,107,53,0.12); color: #ff9a72; border: 1px solid rgba(255,107,53,0.2); }
+  .tag-competition { background: rgba(77,159,255,0.12); color: #7db9ff; border: 1px solid rgba(77,159,255,0.2); }
+  .tag-assignment { background: rgba(134,239,172,0.1); color: #86efac; border: 1px solid rgba(134,239,172,0.2); }
+
+  .task-countdown {
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .task-countdown.urgent { color: var(--danger); }
+  .task-countdown.warn { color: var(--warn); }
+  .task-countdown.done-text { color: var(--sat); }
+
+  /* Pulse dot for recurring */
+  .pulse {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--mon);
+    border-radius: 50%;
+    margin-right: 5px;
+    animation: pulse 2s ease-in-out infinite;
+    vertical-align: middle;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.7); }
+  }
+
+  /* Scroll animations */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeInUp 0.5s ease forwards;
+  }
+
+  @keyframes fadeInUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .day-section:nth-child(1) { animation-delay: 0.1s; }
+  .day-section:nth-child(2) { animation-delay: 0.2s; }
+  .day-section:nth-child(3) { animation-delay: 0.3s; }
+
+  /* Scanline overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  @media (max-width: 600px) {
+    .next-up { grid-template-columns: 1fr; }
+    .next-countdown { text-align: left; font-size: 40px; }
+    .task-card { grid-template-columns: auto 1fr auto; }
+    .task-tag { display: none; }
+    .stats { grid-template-columns: repeat(3,1fr); }
+    .stat-n { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<div class="wrapper">
+
+  <header>
+    <div class="logo">
+      <span>// crunch mode</span>
+      DEADLINES
+    </div>
+    <div class="live-clock">
+      <span class="time" id="clock">00:00:00</span>
+      <span id="date-display"></span>
+    </div>
+  </header>
+
+  <!-- Next Up -->
+  <div class="next-up" id="next-up-card">
+    <div>
+      <div class="next-label">▶ next deadline</div>
+      <div class="next-name" id="next-name">—</div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="next-countdown ok" id="next-cd">—</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats" style="margin-top:10px">
+    <div class="stat">
+      <div class="stat-n" id="s-total" style="color:var(--text)">10</div>
+      <div class="stat-l">total tasks</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" id="s-done" style="color:var(--sat)">0</div>
+      <div class="stat-l">completed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-n" id="s-left" style="color:var(--danger)">10</div>
+      <div class="stat-l">remaining</div>
+    </div>
+  </div>
+
+  <!-- SAT -->
+  <div class="day-section fade-in">
+    <div class="day-header">
+      <div class="day-name sat">Saturday</div>
+      <div class="day-date">MAY 09</div>
+      <div class="day-line"></div>
+    </div>
+    <div id="sat-list"></div>
+  </div>
+
+  <!-- SUN -->
+  <div class="day-section fade-in">
+    <div class="day-header">
+      <div class="day-name sun">Sunday</div>
+      <div class="day-date">MAY 10</div>
+      <div class="day-line"></div>
+    </div>
+    <div id="sun-list"></div>
+  </div>
+
+  <!-- MON -->
+  <div class="day-section fade-in">
+    <div class="day-header">
+      <div class="day-name mon">Monday</div>
+      <div class="day-date">MAY 11</div>
+      <div class="day-line"></div>
+    </div>
+    <div id="mon-list"></div>
+  </div>
+
+</div>
+
+<script>
+const TASKS = [
+  { id:1, name:'OS practical exam',                   tag:'exam',        tagClass:'tag-exam',        day:'sat', h:23, m:59 },
+  { id:2, name:'Big data quiz',                        tag:'quiz',        tagClass:'tag-quiz',        day:'sat', h:23, m:59 },
+  { id:3, name:'Image processing project submission',  tag:'submission',  tagClass:'tag-submission',  day:'sat', h:23, m:59 },
+  { id:4, name:'Quiz 3 — data mining',                 tag:'quiz',        tagClass:'tag-quiz',        day:'sun', h:23, m:59 },
+  { id:5, name:'Image processing discussion',          tag:'discussion',  tagClass:'tag-discussion',  day:'sun', h:23, m:59 },
+  { id:6, name:'Kaggle competition deadline',          tag:'competition', tagClass:'tag-competition', day:'sun', h:23, m:59, recurring:true },
+  { id:7, name:'Image processing quiz 2',              tag:'quiz',        tagClass:'tag-quiz',        day:'mon', h:23, m:59 },
+  { id:8, name:'OS discussion',                        tag:'discussion',  tagClass:'tag-discussion',  day:'mon', h:23, m:59 },
+  { id:9, name:'ANNs pre-discussion',                  tag:'discussion',  tagClass:'tag-discussion',  day:'mon', h:23, m:59 },
+  { id:10, name:'Assignment 2 — big data submission',  tag:'assignment',  tagClass:'tag-assignment',  day:'mon', h:23, m:59 },
+];
+
+const DAY_DATES = {
+  sat: new Date(2026, 4, 9),
+  sun: new Date(2026, 4, 10),
+  mon: new Date(2026, 4, 11),
+};
+
+const STORAGE_KEY = 'crunch-checked-v1';
+let checked = new Set();
+try { checked = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')); } catch(e){}
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked])); } catch(e){}
+}
+
+function deadline(t) {
+  const d = new Date(DAY_DATES[t.day]);
+  d.setHours(t.h, t.m, 0, 0);
+  return d;
+}
+
+function fmt(ms) {
+  if (ms <= 0) return 'DONE';
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  const d = Math.floor(h / 24);
+  if (d > 0) return `${d}d ${h % 24}h ${m % 60}m`;
+  if (h > 0) return `${h}h ${m % 60}m ${s % 60}s`;
+  return `${m}m ${s % 60}s`;
+}
+
+function fmtShort(ms) {
+  if (ms <= 0) return 'DONE';
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  const d = Math.floor(h / 24);
+  if (d > 0) return `${d}D ${h%24}H`;
+  if (h > 0) return `${h}H ${m%60}M`;
+  return `${m}M ${s%60}S`;
+}
+
+function urgencyClass(ms) {
+  if (ms <= 0) return 'done-text';
+  if (ms < 3600000) return 'urgent';
+  if (ms < 86400000) return 'warn';
+  return '';
+}
+
+function render() {
+  ['sat','sun','mon'].forEach(day => {
+    const el = document.getElementById(day + '-list');
+    el.innerHTML = '';
+    TASKS.filter(t => t.day === day).forEach(t => {
+      const dl = deadline(t);
+      const ms = dl - new Date();
+      const isDone = checked.has(t.id);
+      const isUrgent = ms < 3600000 && ms > 0;
+      const card = document.createElement('div');
+      card.className = 'task-card' +
+        (isDone ? ' done' : '') +
+        (t.recurring ? ' recurring' : '') +
+        (isUrgent && !isDone ? ' urgent' : '');
+      card.innerHTML = `
+        <button class="check-btn ${isDone ? 'checked' : ''}" data-id="${t.id}">
+          <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
+            <polyline points="1,4.5 4.5,8 10,1" stroke="#0a0a0f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <div class="task-info">
+          <div class="task-name">${t.recurring ? '<span class="pulse"></span>' : ''}${t.name}</div>
+          ${t.recurring ? '<div class="task-sub">daily task · every day until deadline</div>' : ''}
+        </div>
+        <span class="task-tag ${t.tagClass}">${t.tag}</span>
+        <div class="task-countdown ${urgencyClass(ms)}">${fmt(ms)}</div>
+      `;
+      card.querySelector('.check-btn').addEventListener('click', e => {
+        const id = parseInt(e.currentTarget.dataset.id);
+        checked.has(id) ? checked.delete(id) : checked.add(id);
+        save();
+        render();
+        updateNext();
+        updateStats();
+      });
+      el.appendChild(card);
+    });
+  });
+}
+
+function updateNext() {
+  const now = new Date();
+  const upcoming = TASKS
+    .filter(t => !checked.has(t.id) && deadline(t) > now)
+    .sort((a,b) => deadline(a) - deadline(b));
+
+  const el = document.getElementById('next-name');
+  const cd = document.getElementById('next-cd');
+  const pf = document.getElementById('progress-fill');
+
+  if (!upcoming.length) {
+    el.textContent = 'All done! You survived.';
+    cd.textContent = '🎉';
+    pf.style.width = '100%';
+    return;
+  }
+
+  const nxt = upcoming[0];
+  const dl = deadline(nxt);
+  const ms = dl - now;
+  el.textContent = nxt.name;
+  cd.textContent = fmtShort(ms);
+  cd.className = 'next-countdown ' + (ms < 3600000 ? 'urgent' : ms < 86400000 ? 'warn' : 'ok');
+
+  // progress from start of today to deadline
+  const start = new Date(2026, 4, 5, 0, 0, 0);
+  const total = dl - start;
+  const elapsed = now - start;
+  const pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+  pf.style.width = pct.toFixed(2) + '%';
+}
+
+function updateStats() {
+  const done = checked.size;
+  const total = TASKS.length;
+  document.getElementById('s-done').textContent = done;
+  document.getElementById('s-left').textContent = total - done;
+  document.getElementById('s-total').textContent = total;
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', { hour12: false });
+  document.getElementById('date-display').textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'short', day:'numeric' });
+}
+
+render();
+updateNext();
+updateStats();
+updateClock();
+
+setInterval(() => {
+  updateClock();
+  updateNext();
+  // update countdowns in-place
+  document.querySelectorAll('.task-countdown').forEach(el => {
+    const card = el.closest('.task-card');
+    if (!card || card.classList.contains('done')) return;
+    const id = parseInt(card.querySelector('.check-btn').dataset.id);
+    const t = TASKS.find(x => x.id === id);
+    if (!t) return;
+    const ms = deadline(t) - new Date();
+    el.textContent = fmt(ms);
+    el.className = 'task-countdown ' + urgencyClass(ms);
+  });
+}, 1000);
+</script>
+</body>
+</html>
